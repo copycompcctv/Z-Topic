@@ -209,21 +209,38 @@ $("#renderVideo").onclick=renderVideo;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
 
 const trendCategoryRules=[
- {name:"Technology & AI",keys:["ai","artificial intelligence","chatgpt","openai","google","apple","samsung","iphone","android","tech","software","robot","chip","nvidia","microsoft","meta","tiktok","youtube","internet","teknologi","aplikasi","hp","ponsel"]},
- {name:"Business & Finance",keys:["stock","market","crypto","bitcoin","ethereum","rupiah","dollar","bank","finance","economy","business","saham","ekonomi","bisnis","harga","investasi","emas"]},
- {name:"Entertainment",keys:["movie","film","music","song","actor","actress","celebrity","series","concert","album","drama","artis","lagu","musik","selebriti","konser","sinetron"]},
- {name:"Sports",keys:["football","soccer","basketball","badminton","tennis","league","championship","match","fifa","nba","liga","timnas","pemain","pertandingan","olahraga","klub"]},
- {name:"World & Politics",keys:["president","election","government","minister","parliament","war","country","trump","politik","presiden","menteri","pemerintah","pemilu","negara","konflik"]},
- {name:"Lifestyle",keys:["food","recipe","fashion","travel","tourism","beauty","wedding","recipe","kuliner","makanan","wisata","fashion","gaya hidup","resep"]},
- {name:"Health & Science",keys:["health","doctor","hospital","disease","medicine","vaccine","medical","science","space","climate","kesehatan","obat","rumah sakit","sains","cuaca"]}
+ {name:"AI & Technology",keys:["artificial intelligence","machine learning","chatgpt","openai","gemini","claude ai","copilot","nvidia","iphone","android","samsung","google pixel","microsoft","apple","robot","robotics","software","cybersecurity","smartphone","teknologi","teknologi informasi","kecerdasan buatan","ponsel","gadget","aplikasi","perangkat lunak","internet"]},
+ {name:"Business & Finance",keys:["stock market","stock","shares","bitcoin","ethereum","crypto","cryptocurrency","rupiah","dollar","exchange rate","interest rate","bank","inflation","economy","economic","finance","investment","investing","saham","bursa","kripto","mata uang","nilai tukar","suku bunga","perbankan","inflasi","ekonomi","keuangan","investasi","bisnis","perusahaan"]},
+ {name:"Entertainment & Celebrities",keys:["movie","film","music","song","singer","actor","actress","celebrity","celebrity","series","concert","album","drama","box office","artis","aktor","aktris","lagu","penyanyi","musik","selebriti","konser","sinetron","serial","film terbaru"]},
+ {name:"Sports",keys:["football","soccer","basketball","badminton","tennis","volleyball","formula 1","f1","motogp","premier league","champions league","world cup","fifa","nba","liga","timnas","pemain","pertandingan","olahraga","klub","piala","turnamen","atlet","balap"]},
+ {name:"Politics & Government",keys:["president","presidential","election","government","minister","parliament","congress","senate","politics","political","trump","white house","presiden","pemilu","pilpres","pemerintah","menteri","parlemen","politik","kebijakan","dpr","dpr ri","istana"]},
+ {name:"World News",keys:["war","conflict","earthquake","flood","wildfire","attack","ceasefire","diplomacy","united nations","nato","international","breaking news","gempa","banjir","kebakaran hutan","serangan","konflik","perang","dunia","internasional","bencana","korban"]},
+ {name:"Science & Space",keys:[" nasa ","space","spacex","astronomy","planet","moon","mars","rocket","satellite","scientist","research","physics","biology","climate change","sains","antariksa","astronomi","planet","bulan","mars","roket","satelit","ilmuwan","penelitian","fisika","biologi","iklim"]},
+ {name:"Health & Medical",keys:["health","medical","doctor","hospital","disease","medicine","vaccine","cancer","virus","mental health","nutrition","fitness","kesehatan","medis","dokter","rumah sakit","penyakit","obat","vaksin","kanker","virus","kesehatan mental","gizi","kebugaran"]},
+ {name:"Gaming & Esports",keys:["video game","gaming","gamer","playstation","xbox","nintendo","steam","minecraft","roblox","fortnite","pubg","mobile legends","mlbb","valorant","esports","game","permainan","gim","turnamen game"]},
+ {name:"Automotive",keys:["automotive","car","cars","motorcycle","motorbike","electric vehicle","ev","tesla","toyota","honda","suzuki","yamaha","hyundai","kia","mobil","motor","otomotif","kendaraan listrik","kendaraan","otomotif"]},
+ {name:"Food & Drink",keys:["food","recipe","restaurant","chef","cooking","drink","coffee","tea","street food","kuliner","makanan","resep","restoran","masak","minuman","kopi","teh","jajanan","masakan"]},
+ {name:"Travel & Tourism",keys:["travel","tourism","tourist","vacation","holiday","hotel","flight","airport","destination","wisata","pariwisata","liburan","hotel","penerbangan","bandara","destinasi","perjalanan","tiket pesawat"]},
+ {name:"Education & Career",keys:["education","school","university","college","student","scholarship","exam","job","career","hiring","layoff","pendidikan","sekolah","universitas","mahasiswa","siswa","beasiswa","ujian","pekerjaan","karier","lowongan","kerja"]},
+ {name:"Fashion & Beauty",keys:["fashion","beauty","makeup","skincare","cosmetics","style","clothing","model","runway","mode","kecantikan","riasan","perawatan kulit","kosmetik","gaya","pakaian","busana"]},
+ {name:"Lifestyle & Relationships",keys:["lifestyle","relationship","wedding","marriage","parenting","family","home","interior","viral challenge","gaya hidup","hubungan","pernikahan","pernikahan","keluarga","rumah","interior","parenting"]}
 ];
-function classifyTrend(title){const t=String(title||"").toLowerCase();for(const c of trendCategoryRules)if(c.keys.some(k=>t.includes(k)))return c.name;return "Other & General";}
+function trendTextHas(text,keyword){
+ const k=keyword.trim().toLowerCase();
+ if(k.includes(" "))return text.includes(k);
+ return new RegExp("(^|[^a-z0-9])"+k.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"([^a-z0-9]|$)","i").test(text);
+}
+function classifyTrend(item){
+ const text=(" "+String(item.title||"")+" "+String(item.description||"")+" ").toLowerCase();
+ for(const category of trendCategoryRules)if(category.keys.some(k=>trendTextHas(text,k)))return category.name;
+ return "Perlu klasifikasi";
+}
 function renderDashboardTrends(items){
- const counts={};items.forEach(x=>{const c=classifyTrend(x.title);counts[c]=(counts[c]||0)+1;});
+ const counts={};items.forEach(x=>{const c=classifyTrend(x);counts[c]=(counts[c]||0)+1;});
  const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
  $("#trendCategoryChart").innerHTML=sorted.length?sorted.map(([name,n])=>'<div class="trend-bar-row"><span>'+esc(name)+'</span><div class="trend-bar-track"><i style="width:'+Math.max(4,Math.round(n/items.length*100))+'%"></i></div><b>'+n+'</b></div>').join(""):'<div class="empty-state">Data tren belum tersedia.</div>';
  $("#dashboardTrendCount").textContent=items.length+" topik";
- $("#dashboardTrendList").innerHTML=items.length?items.map((x,i)=>'<a class="dashboard-trend-item" href="'+esc(x.link||"https://trends.google.com/trending")+'" target="_blank" rel="noopener"><b class="trend-rank">'+(i+1)+'</b><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.traffic||"Volume tidak tersedia")+' · '+esc(classifyTrend(x.title))+(x.region?" · "+esc(x.region):"")+'</small></span><span class="trend-arrow">↗</span></a>').join(""):'<div class="empty-state">Belum ada topik untuk ditampilkan.</div>';
+ $("#dashboardTrendList").innerHTML=items.length?items.map((x,i)=>'<a class="dashboard-trend-item" href="'+esc(x.link||"https://trends.google.com/trending")+'" target="_blank" rel="noopener"><b class="trend-rank">'+(i+1)+'</b><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.traffic||"Volume tidak tersedia")+' · '+esc(classifyTrend(x))+(x.region?" · "+esc(x.region):"")+'</small></span><span class="trend-arrow">↗</span></a>').join(""):'<div class="empty-state">Belum ada topik untuk ditampilkan.</div>';
 }
 async function fetchTrendFeed(geo){
  const rss="https://trends.google.com/trending/rss?geo="+encodeURIComponent(geo);
@@ -240,7 +257,7 @@ async function fetchTrendFeed(geo){
    if(!xmlText.includes("<rss")&&!xmlText.includes("<channel"))throw new Error("Feed tidak terbaca");
    const xml=new DOMParser().parseFromString(xmlText,"text/xml");
    if(xml.querySelector("parsererror"))throw new Error("Format feed tidak valid");
-   const items=[...xml.querySelectorAll("item")].map(item=>({title:item.querySelector("title")?.textContent?.trim()||"",link:item.querySelector("link")?.textContent?.trim()||"",traffic:item.getElementsByTagNameNS("*","approx_traffic")[0]?.textContent?.trim()||"",region:geo})).filter(x=>x.title);
+   const items=[...xml.querySelectorAll("item")].map(item=>({title:item.querySelector("title")?.textContent?.trim()||"",description:item.querySelector("description")?.textContent?.trim()||"",link:item.querySelector("link")?.textContent?.trim()||"",traffic:item.getElementsByTagNameNS("*","approx_traffic")[0]?.textContent?.trim()||"",region:geo})).filter(x=>x.title);
    if(!items.length)throw new Error("Feed kosong");
    return items;
   }catch(err){lastError=err;}
