@@ -251,7 +251,7 @@ function sendDashboardChat(){
  else if(/hook|pembuka/.test(s)){target="hooks";answer="Kita bedah kalimat pembuka konten. Saya buka Hook Analyzer.";}
  else if(/niche|kategori|peluang/.test(s)){target="niche";answer="Kita bandingkan kategori dan peluang niche. Saya buka Niche Research.";}
  else if(/video|muse|render/.test(s)){target="studio";answer="Kita siapkan prompt dan video di Video Studio.";}
- reply.textContent=answer;area.appendChild(reply);input.value="";area.scrollTop=area.scrollHeight;nav(target);
+ reply.textContent=answer;area.appendChild(reply);const go=document.createElement("button");go.className="secondary chat-go";go.textContent="Buka "+({research:"Viral Research",ideas:"Content Builder",hooks:"Hook Analyzer",niche:"Niche Research",studio:"Video Studio"}[target]||"Viral Research");go.addEventListener("click",()=>nav(target));area.appendChild(go);input.value="";area.scrollTop=area.scrollHeight;
 }
 $("#dashboardChatSend")?.addEventListener("click",sendDashboardChat);
 $("#dashboardChatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendDashboardChat();});
