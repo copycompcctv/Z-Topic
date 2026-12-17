@@ -226,18 +226,29 @@ function renderDashboardTrends(items){
 }
 async function refreshDashboardTrends(){
  const geo=$("#dashboardTrendGeo").value,status=$("#dashboardTrendStatus"),btn=$("#refreshDashboardTrends");
- status.textContent="Mengambil data publik Google Trends…";btn.disabled=true;
+ status.textContent="Menghubungkan ke Google Trends…";btn.disabled=true;
  try{
   const rss="https://trends.google.com/trending/rss?geo="+encodeURIComponent(geo);
-  const proxy="https://api.allorigins.win/raw?url="+encodeURIComponent(rss);
-  const response=await fetch(proxy,{cache:"no-store"});if(!response.ok)throw new Error("Sumber data sementara tidak merespons ("+response.status+").");
-  const xmlText=await response.text(),xml=new DOMParser().parseFromString(xmlText,"text/xml");
+  const urls=["https://proxy.cors.dev/"+rss,"https://api.allorigins.win/raw?url="+encodeURIComponent(rss)];
+  let xmlText="",lastError=null;
+  for(const url of urls){
+   try{
+    const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);
+    const response=await fetch(url,{cache:"no-store",signal:controller.signal});clearTimeout(timer);
+    if(!response.ok)throw new Error("HTTP "+response.status);
+    xmlText=await response.text();
+    if(!xmlText.includes("<rss")&&!xmlText.includes("<channel"))throw new Error("Respons bukan RSS");
+    break;
+   }catch(err){lastError=err;}
+  }
+  if(!xmlText)throw new Error("Koneksi feed gagal. "+(lastError?.message||"Coba ulang beberapa saat lagi."));
+  const xml=new DOMParser().parseFromString(xmlText,"text/xml");
   if(xml.querySelector("parsererror"))throw new Error("Format data tren tidak terbaca.");
   const items=[...xml.querySelectorAll("item")].map(item=>({title:item.querySelector("title")?.textContent?.trim()||"",link:item.querySelector("link")?.textContent?.trim()||"",traffic:item.getElementsByTagNameNS("*","approx_traffic")[0]?.textContent?.trim()||""})).filter(x=>x.title);
   if(!items.length)throw new Error("Google Trends tidak mengirim daftar tren untuk negara ini.");
-  renderDashboardTrends(items);status.innerHTML='<span class="live-dot"></span> DATA GOOGLE TRENDS · '+geo;
+  renderDashboardTrends(items);status.innerHTML='<span class="live-dot"></span> TERHUBUNG · GOOGLE TRENDS · '+geo;
   $("#dashboardTrendUpdated").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
- }catch(e){status.textContent="Data belum bisa dimuat: "+e.message;$("#trendCategoryChart").innerHTML='<div class="empty-state">Koneksi feed Google Trends dari browser mungkin dibatasi. Coba lagi atau buka <a href="https://trends.google.com/trending?geo='+encodeURIComponent(geo)+'" target="_blank" rel="noopener">Google Trending Now ↗</a>.</div>';}
+ }catch(e){status.textContent="Belum terhubung: "+e.message;$("#trendCategoryChart").innerHTML='<div class="empty-state">Feed Google Trends belum dapat diambil. Tekan Perbarui untuk mencoba lagi, atau <a href="https://trends.google.com/trending?geo='+encodeURIComponent(geo)+'" target="_blank" rel="noopener">buka Google Trending Now ↗</a>.</div>';}
  finally{btn.disabled=false;}
 }
 $("#refreshDashboardTrends")?.addEventListener("click",refreshDashboardTrends);
