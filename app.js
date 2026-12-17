@@ -34,12 +34,35 @@ async function searchYouTube(){
  }catch(e){$("#researchResults").innerHTML='<div class="error-box"><b>Riset gagal</b><p>'+esc(e.message)+'</p><span>Periksa API key, pembatasan key, koneksi internet, dan kuota API.</span></div>';setResearchStatus("Tidak berhasil mengambil data.");}
  finally{button.disabled=false;}
 }
+
+function loadGoogleTrends(){
+ const keyword=$("#trendKeyword").value.trim(),geo=$("#trendGeo").value,period=$("#trendPeriod").value;
+ if(!keyword){$("#trendStatus").textContent="Masukkan kata kunci terlebih dahulu.";return;}
+ const req={comparisonItem:[{keyword,geo,time:period}],category:0,property:""};
+ const eq=new URLSearchParams({q:keyword,geo,date:period}).toString();
+ const params=new URLSearchParams({req:JSON.stringify(req),tz:"420",eq});
+ $("#googleTrendsFrame").src="https://trends.google.com/trends/embed/explore/TIMESERIES?"+params.toString();
+ $("#trendStatus").textContent="Memuat grafik Google Trends untuk "+keyword+"…";
+}
+$("#loadGoogleTrends")?.addEventListener("click",loadGoogleTrends);
+$("#trendKeyword")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadGoogleTrends();});
+$("#googleTrendsFrame")?.addEventListener("load",()=>{$("#trendStatus").textContent="Grafik dimuat. Data dan skala disediakan Google Trends.";});
+function saveManualTrend(title,source,market,url,metric,notes){
+ const item={id:"manual-"+Date.now(),title,channel:source,region:market,views:0,likes:0,comments:0,url,published:new Date().toISOString(),description:[metric,notes].filter(Boolean).join("\\n"),manual:true,metric,notes};
+ savedResearch.unshift(item);savedResearch=savedResearch.slice(0,100);saveAll();renderSavedResearch();
+}
+$("#saveTrendReference")?.addEventListener("click",()=>{
+ const title=$("#trendKeyword").value.trim();if(!title){$("#trendStatus").textContent="Masukkan kata kunci terlebih dahulu.";return;}
+ const geo=$("#trendGeo").value||"Worldwide",period=$("#trendPeriod").value;
+ const url="https://trends.google.com/trends/explore?"+new URLSearchParams({q:title,geo,date:period});
+ saveManualTrend(title,"Google Trends",geo,url,"","Periode: "+period);
+ $("#trendStatus").textContent="Topik Google Trends tersimpan di referensi riset.";
+});
 function saveManualResearch(){
  const title=$("#manualTitle").value.trim(),url=$("#manualUrl").value.trim(),source=$("#manualSource").value,market=$("#manualMarket").value,metric=$("#manualMetric").value.trim(),notes=$("#manualNotes").value.trim();
  if(!title){$("#manualStatus").textContent="Isi topik atau judul terlebih dahulu.";return;}
  if(url&&!/^https:\/\//i.test(url)){ $("#manualStatus").textContent="URL harus diawali https://";return; }
- const item={id:"manual-"+Date.now(),title,channel:source,region:market,views:0,likes:0,comments:0,url:url||"https://",published:new Date().toISOString(),description:[metric,notes].filter(Boolean).join("\\n"),manual:true,metric,notes};
- savedResearch.unshift(item);savedResearch=savedResearch.slice(0,100);saveAll();renderSavedResearch();
+ saveManualTrend(title,source,market,url||"https://",metric,notes);
  $("#manualTitle").value="";$("#manualUrl").value="";$("#manualMetric").value="";$("#manualNotes").value="";
  $("#manualStatus").textContent="Referensi tersimpan di perangkat ini. Kamu bisa mengubahnya menjadi konten dari daftar tersimpan.";
 }
