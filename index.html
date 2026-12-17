@@ -26,7 +26,7 @@
  <header class="topbar"><div><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="local-badge">LOCAL DRAFTS</span><span id="today"></span></div></header>
 
  <section class="view show" id="dashboard">
-  <div class="section-head"><div><p class="eyebrow">GLOBAL TREND RADAR</p><h2>Trending hari ini</h2><p class="muted">Pantau topik yang sedang naik di berbagai pasar dunia.</p></div><div class="trend-controls"><select id="dashboardTrendGeo" aria-label="Pilih cakupan tren"><option value="GLOBAL" selected>Global</option><option value="ID">Indonesia</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="AU">Australia</option><option value="BR">Brazil</option></select><button class="secondary" id="refreshDashboardTrends">↻ Perbarui</button></div></div>
+  <div class="section-head"><div><p class="eyebrow">GOOGLE TRENDS · TRENDING NOW</p><h2>Trending hari ini</h2><p class="muted">Pantau topik yang sedang naik di berbagai pasar dunia melalui Google Trends Trending Now.</p></div><div class="trend-controls"><select id="dashboardTrendGeo" aria-label="Pilih cakupan tren"><option value="GLOBAL" selected>Global</option><option value="ID">Indonesia</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="AU">Australia</option><option value="BR">Brazil</option></select><button class="secondary" id="refreshDashboardTrends">↻ Perbarui</button></div></div>
   <div class="panel dashboard-trend-panel">
    <div class="trend-topline"><span id="dashboardTrendStatus" class="source-label"><span class="live-dot"></span> Menunggu data Google Trends</span><small id="dashboardTrendUpdated" class="muted">Belum diperbarui</small></div>
    <div id="trendCategoryChart" class="trend-category-chart"><div class="empty-state">Tekan Perbarui untuk mengambil daftar tren.</div></div>
@@ -63,18 +63,6 @@
     <label>Rentang waktu<select id="researchPeriod"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">12 bulan terakhir</option><option value="0">Semua waktu</option></select></label>
    </div>
    <div class="toolbar"><button class="primary" id="searchYouTube">⌕ Cari video</button><span id="researchStatus" class="muted" aria-live="polite">Masukkan keyword untuk mulai mencari. API key bersifat opsional.</span></div>
-  </div>
-  <div class="panel">
-   <div class="api-head"><div><h3>Google Trends — langsung di Z TOPIC</h3><span class="source-label"><span class="live-dot"></span> CHART EMBED · TANPA API KEY</span></div></div>
-   <p class="muted">Cari minat penelusuran berdasarkan kata kunci, negara, dan periode. Skala 0–100 menunjukkan minat relatif, bukan jumlah pencarian absolut.</p>
-   <div class="search-grid">
-    <label>Kata kunci<input id="trendKeyword" value="artificial intelligence" placeholder="Masukkan topik yang ingin diteliti"></label>
-    <label>Negara<select id="trendGeo"><option value="">Seluruh dunia</option><option value="ID">Indonesia</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="BR">Brazil</option></select></label>
-    <label>Periode<select id="trendPeriod"><option value="now 7-d">7 hari</option><option value="today 1-m">30 hari</option><option value="today 3-m" selected>90 hari</option><option value="today 12-m">12 bulan</option><option value="today 5-y">5 tahun</option></select></label>
-   </div>
-   <div class="toolbar"><button class="primary" id="loadGoogleTrends">Tampilkan tren</button><button class="secondary" id="saveTrendReference">Simpan topik ke riset</button><span id="trendStatus" class="muted" aria-live="polite">Grafik akan dimuat di dalam aplikasi.</span></div>
-   <div class="trend-frame-wrap"><iframe id="googleTrendsFrame" title="Grafik Google Trends" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
-   <p class="muted">Sumber: Google Trends. Grafik dapat tidak tersedia untuk kata kunci atau wilayah tertentu. <a href="https://support.google.com/trends/answer/4365538" target="_blank" rel="noopener">Panduan resmi embed Google Trends ↗</a></p>
   </div>
   <div class="panel">
    <div class="api-head"><div><h3>TikTok Creative Center</h3><span class="source-label">SUMBER TREN RESMI TIKTOK</span></div></div>
