@@ -26,26 +26,35 @@
  <header class="topbar"><div><p class="eyebrow">GLOBAL DIGITAL MEDIA</p><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="local-badge">LOCAL DRAFTS</span><span id="today"></span></div></header>
 
  <section class="view show" id="dashboard">
-  <div class="hero">
-   <div><span class="pill">WHAT'S TRENDING. WHAT'S NEXT.</span><h2>Research smarter.<br><em>Create what matters.</em></h2><p>Temukan topik yang sedang dicari, pelajari pola konten, bedah hook, lalu buat naskah orisinal.</p><button class="primary" data-go="research">Mulai riset konten <b>→</b></button></div>
-   <div class="hero-orb"><div class="orb-z">Z</div><span>RESEARCH<br>ENGINE</span></div>
+  <div class="section-head"><div><p class="eyebrow">GOOGLE TRENDS · LIVE SEARCH</p><h2>Trending hari ini</h2><p class="muted">Topik yang sedang melonjak dicari di Google. Data publik tanpa API key.</p></div><div class="trend-controls"><select id="dashboardTrendGeo" aria-label="Pilih negara"><option value="ID">Indonesia</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="AU">Australia</option><option value="BR">Brazil</option></select><button class="secondary" id="refreshDashboardTrends">↻ Perbarui</button></div></div>
+  <div class="panel dashboard-trend-panel">
+   <div class="trend-topline"><span id="dashboardTrendStatus" class="source-label"><span class="live-dot"></span> Menunggu data Google Trends</span><small id="dashboardTrendUpdated" class="muted">Belum diperbarui</small></div>
+   <div id="trendCategoryChart" class="trend-category-chart"><div class="empty-state">Tekan Perbarui untuk mengambil daftar tren.</div></div>
+   <div class="trend-list-head"><h3>Topik yang sedang trending</h3><span class="muted" id="dashboardTrendCount">0 topik</span></div>
+   <div id="dashboardTrendList" class="dashboard-trend-list"><div class="empty-state">Belum ada data tren.</div></div>
+   <p class="trend-attribution">Sumber: Google Trends Trending Now RSS. Kategori ditaksir otomatis oleh Z TOPIC dari kata kunci; bukan kategori resmi Google. <a href="https://trends.google.com/trending" target="_blank" rel="noopener">Lihat sumber Google ↗</a></p>
   </div>
   <div class="stats">
    <article><small>HASIL RISET DISIMPAN</small><strong id="statResearch">0</strong><span>Referensi lokal</span></article>
    <article><small>DRAFT KONTEN</small><strong id="statIdeas">0</strong><span>Ide tersimpan</span></article>
    <article><small>MENUNGGU REVIEW</small><strong id="statPending">0</strong><span>Butuh persetujuanmu</span></article>
   </div>
+  <div class="section-head"><div><p class="eyebrow">Z TOPIC CHAT</p><h2>Mulai percakapan</h2></div></div>
+  <div class="panel chat-panel">
+   <div id="dashboardChatMessages" class="chat-messages"><div class="chat-bubble assistant">Halo! Saya Z TOPIC. Kamu bisa minta bantuan mencari tren, memilih kategori, atau menyiapkan ide konten. Chat AI penuh akan diaktifkan setelah model AI dihubungkan.</div></div>
+   <div class="chat-compose"><input id="dashboardChatInput" placeholder="Tulis yang ingin kamu riset atau buat..." aria-label="Pesan untuk Z TOPIC"><button class="primary" id="dashboardChatSend">Kirim</button></div>
+   <p class="muted">Mode saat ini: pintasan ke fitur riset dan pembuatan konten; belum terhubung ke model AI eksternal.</p>
+  </div>
   <div class="section-head"><div><p class="eyebrow">RESEARCH PIPELINE</p><h2>Alur kerja Z TOPIC</h2></div></div>
   <div class="pipeline">
-   <button class="pipe-card" data-go="research"><b>01</b><strong>Temukan tren</strong><span>Cari video YouTube berdasarkan keyword, negara, tanggal, dan jumlah views.</span></button>
+   <button class="pipe-card" data-go="research"><b>01</b><strong>Temukan tren</strong><span>Cari video YouTube dan analisis tren pencarian.</span></button>
    <button class="pipe-card" data-go="niche"><b>02</b><strong>Pilih niche</strong><span>Bandingkan peluang, persaingan, format, dan potensi monetisasi.</span></button>
    <button class="pipe-card" data-go="hooks"><b>03</b><strong>Bedah hook</strong><span>Analisis pembuka konten dan buat alternatif hook orisinal.</span></button>
    <button class="pipe-card" data-go="ideas"><b>04</b><strong>Bangun konten</strong><span>Ubah temuan menjadi naskah dan storyboard untuk direview.</span></button>
   </div>
-  <div class="notice"><b>Transparansi data</b><p>Hasil YouTube berasal dari API resmi setelah API key dipasang. Jumlah views adalah total kumulatif, bukan bukti video sedang naik. Skor niche adalah estimasi analitis, bukan statistik pasar. TikTok Trends dibuka melalui Creative Center resmi.</p></div>
  </section>
 
- <section class="view" id="research">
+<section class="view" id="research">
   <div class="section-head"><div><p class="eyebrow">LIVE SOURCE SEARCH</p><h2>Viral Research</h2><p class="muted">Cari video publik, bandingkan performa yang terlihat, dan simpan referensinya.</p></div></div>
   <div class="panel">
    <div class="api-head"><div><h3>YouTube Research</h3><span class="source-label"><span class="live-dot"></span> YouTube Data API v3</span></div><button class="text-btn" id="toggleApiHelp">Cara dapat API key</button></div>
