@@ -29,3 +29,56 @@
 .app{min-width:0;overflow-x:hidden}.main{min-width:0;max-width:100%;overflow-x:hidden}.main:has(#dashboard.show)>.topbar{display:none}
 @media(max-width:760px){.section-head{min-width:0}.trend-controls{display:flex;max-width:100%;box-sizing:border-box}.trend-controls select{max-width:100%;min-width:0}.trend-controls button{flex:0 0 auto}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.stats article{min-width:0}.stats small{overflow-wrap:anywhere}.pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}.pipe-card{min-width:0}.trend-bar-row{grid-template-columns:minmax(88px,105px) minmax(0,1fr) 20px}.trend-topline{flex-direction:row;flex-wrap:wrap}}
 @media(max-width:420px){.main{padding-left:10px;padding-right:10px}.stats{grid-template-columns:1fr}.trend-controls{gap:6px}.trend-controls button{padding:9px 10px}.pipeline{grid-template-columns:1fr}.trend-bar-row{grid-template-columns:88px minmax(0,1fr) 18px}.trend-list-head{flex-wrap:wrap}}
+
+
+/* Mobile navigation: all sections visible without horizontal scrolling */
+@media(max-width:760px){
+  .sidebar{padding:9px 10px 10px}
+  .brand{padding:0 4px 9px}
+  .sidebar nav{
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:5px;
+    overflow:visible;
+    width:100%;
+  }
+  .nav{
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:3px;
+    min-width:0;
+    min-height:48px;
+    padding:6px 3px;
+    border-radius:8px;
+    text-align:center;
+    white-space:normal;
+    font-size:16px;
+    line-height:1;
+  }
+  .nav span{
+    display:block;
+    margin:0;
+    max-width:100%;
+    overflow-wrap:anywhere;
+    font-size:9px;
+    line-height:1.1;
+    letter-spacing:0;
+  }
+  .nav i{
+    position:absolute;
+    top:2px;
+    right:5px;
+    float:none;
+    padding:1px 4px;
+    font-size:8px;
+  }
+  .nav i[hidden]{display:none}
+  .nav-label,.side-bottom{display:none}
+}
+@media(max-width:380px){
+  .nav{min-height:46px;font-size:15px}
+  .nav span{font-size:8px}
+}
