@@ -17,21 +17,34 @@ function setResearchStatus(msg){$("#researchStatus").textContent=msg;}
 async function searchYouTube(){
  const q=$("#researchQuery").value.trim(),key=ytApiKey,region=$("#researchRegion").value,order=$("#researchOrder").value,period=Number($("#researchPeriod").value);
  if(!q){setResearchStatus("Masukkan keyword terlebih dahulu.");return;}
- if(!key){setResearchStatus("Masukkan YouTube API key. Baca panduan setup di atas.");$("#apiHelp").hidden=false;return;}
- const button=$("#searchYouTube");button.disabled=true;setResearchStatus("Menghubungi YouTube Data API…");$("#researchResults").innerHTML='<div class="empty-state">Sedang mencari video publik…</div>';
+ const button=$("#searchYouTube");button.disabled=true;setResearchStatus(key?"Menghubungi YouTube Data API…":"Mencari melalui indeks publik tanpa API key…");$("#researchResults").innerHTML='<div class="empty-state">Sedang mencari video publik…</div>';
  try{
-  const params=new URLSearchParams({part:"snippet",q:q,type:"video",maxResults:"20",order:order,regionCode:region,safeSearch:"moderate",key:key});
-  if(period>0)params.set("publishedAfter",new Date(Date.now()-period*86400000).toISOString());
-  const response=await fetch("https://www.googleapis.com/youtube/v3/search?"+params.toString());
-  const data=await response.json();if(!response.ok)throw new Error(data.error?.message||"Permintaan YouTube API gagal.");
-  const ids=(data.items||[]).map(x=>x.id?.videoId).filter(Boolean);
-  if(!ids.length){$("#researchResults").innerHTML='<div class="empty-state">Tidak ada video yang cocok. Coba keyword atau rentang waktu lain.</div>';$("#resultMeta").textContent="0 hasil";setResearchStatus("Pencarian selesai.");return;}
-  const statsParams=new URLSearchParams({part:"snippet,statistics,contentDetails",id:ids.join(","),key:key});
-  const statRes=await fetch("https://www.googleapis.com/youtube/v3/videos?"+statsParams.toString());const statData=await statRes.json();if(!statRes.ok)throw new Error(statData.error?.message||"Gagal mengambil statistik video.");
-  const videos=(statData.items||[]).map(v=>({id:v.id,title:v.snippet?.title||"Untitled",channel:v.snippet?.channelTitle||"",published:v.snippet?.publishedAt||"",description:v.snippet?.description||"",views:Number(v.statistics?.viewCount||0),likes:Number(v.statistics?.likeCount||0),comments:Number(v.statistics?.commentCount||0),thumb:v.snippet?.thumbnails?.medium?.url||v.snippet?.thumbnails?.default?.url||"",url:"https://www.youtube.com/watch?v="+v.id,region,query:q}));
-  videos.sort((a,b)=>order==="date"?new Date(b.published)-new Date(a.published):order==="viewCount"?b.views-a.views:0);
-  renderResearchResults(videos);$("#resultMeta").textContent=videos.length+" video · "+region+" · "+orderLabel(order);setResearchStatus("Selesai. Statistik berasal dari data publik YouTube saat pencarian.");
- }catch(e){$("#researchResults").innerHTML='<div class="error-box"><b>Riset gagal</b><p>'+esc(e.message)+'</p><span>Periksa API key, pembatasan key, koneksi internet, dan kuota API.</span></div>';setResearchStatus("Tidak berhasil mengambil data.");}
+  let videos=[];
+  if(key){
+   const params=new URLSearchParams({part:"snippet",q:q,type:"video",maxResults:"20",order:order,regionCode:region,safeSearch:"moderate",key:key});
+   if(period>0)params.set("publishedAfter",new Date(Date.now()-period*86400000).toISOString());
+   const response=await fetch("https://www.googleapis.com/youtube/v3/search?"+params.toString());
+   const data=await response.json();if(!response.ok)throw new Error(data.error?.message||"Permintaan YouTube API gagal.");
+   const ids=(data.items||[]).map(x=>x.id?.videoId).filter(Boolean);
+   if(ids.length){
+    const statsParams=new URLSearchParams({part:"snippet,statistics,contentDetails",id:ids.join(","),key:key});
+    const statRes=await fetch("https://www.googleapis.com/youtube/v3/videos?"+statsParams.toString());const statData=await statRes.json();if(!statRes.ok)throw new Error(statData.error?.message||"Gagal mengambil statistik video.");
+    videos=(statData.items||[]).map(v=>({id:v.id,title:v.snippet?.title||"Untitled",channel:v.snippet?.channelTitle||"",published:v.snippet?.publishedAt||"",description:v.snippet?.description||"",views:Number(v.statistics?.viewCount||0),likes:Number(v.statistics?.likeCount||0),comments:Number(v.statistics?.commentCount||0),thumb:v.snippet?.thumbnails?.medium?.url||v.snippet?.thumbnails?.default?.url||"",url:"https://www.youtube.com/watch?v="+v.id,region,query:q,source:"YouTube Data API"}));
+   }
+  }else{
+   const instances=["https://inv.nadeko.net","https://inv.tux.pizza","https://invidious.nerdvpn.de"];
+   let lastError=null,items=[];
+   for(const base of instances){
+    try{const u=new URL(base+"/api/v1/search");u.searchParams.set("q",q);u.searchParams.set("type","video");u.searchParams.set("sort_by",order==="date"?"published":order==="viewCount"?"views":"relevance");const r=await fetch(u.toString(),{headers:{Accept:"application/json"}});if(!r.ok)throw new Error("HTTP "+r.status);const data=await r.json();if(!Array.isArray(data))throw new Error("Format hasil tidak dikenali");items=data;break;}catch(err){lastError=err;}
+   }
+   if(!items.length&&lastError)throw new Error("Indeks publik sedang tidak tersedia. Coba lagi nanti atau gunakan API key resmi (opsional).");
+   const cutoff=period>0?Date.now()-period*86400000:0;
+   videos=items.filter(v=>v.type==="video"&&(!cutoff||!v.published||Number(v.published)*1000>=cutoff)).slice(0,20).map(v=>({id:v.videoId,title:v.title||"Untitled",channel:v.author||"",published:v.published?new Date(Number(v.published)*1000).toISOString():"",description:v.description||"",views:Number(v.viewCount||0),likes:0,comments:0,thumb:v.videoThumbnails?.find(t=>t.quality==="medium")?.url||v.videoThumbnails?.[0]?.url||"",url:"https://www.youtube.com/watch?v="+v.videoId,region,query:q,source:"Indeks publik Invidious"}));
+  }
+  if(!videos.length){$("#researchResults").innerHTML='<div class="empty-state">Tidak ada video yang cocok. Coba keyword atau rentang waktu lain.</div>';$("#resultMeta").textContent="0 hasil";setResearchStatus("Pencarian selesai.");return;}
+  if(order==="viewCount")videos.sort((a,b)=>b.views-a.views);else if(order==="date")videos.sort((a,b)=>new Date(b.published||0)-new Date(a.published||0));
+  renderResearchResults(videos);$("#resultMeta").textContent=videos.length+" video · "+region+" · "+orderLabel(order);setResearchStatus(key?"Selesai. Statistik dari YouTube Data API.":"Selesai. Hasil dari indeks publik; like dan komentar tidak disediakan oleh mode tanpa API key.");
+ }catch(e){$("#researchResults").innerHTML='<div class="error-box"><b>Riset gagal</b><p>'+esc(e.message)+'</p><span>Periksa koneksi. Mode tanpa API key bergantung pada ketersediaan server indeks publik.</span></div>';setResearchStatus("Tidak berhasil mengambil data.");}
  finally{button.disabled=false;}
 }
 
