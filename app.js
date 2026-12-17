@@ -207,4 +207,52 @@ async function renderVideo(){
 }
 $("#renderVideo").onclick=renderVideo;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-renderStats();renderSavedResearch();runNiche();
+
+const trendCategoryRules=[
+ {name:"Entertainment",keys:["movie","film","actor","actress","singer","song","music","celebrity","tv","series","concert","anime","drama","artis","lagu","musik","film","selebriti"]},
+ {name:"Technology & AI",keys:["ai","artificial intelligence","chatgpt","google","iphone","android","tech","software","app","robot","openai","samsung","laptop","teknologi"]},
+ {name:"Sports",keys:["football","soccer","basketball","tennis","cricket","f1","formula 1","nba","fifa","liga","timnas","match","vs "]},
+ {name:"Business & Finance",keys:["stock","market","bitcoin","crypto","bank","economy","rupiah","dollar","finance","saham","bisnis","harga","gold","emas"]},
+ {name:"Politics",keys:["election","president","government","minister","parliament","politics","pemilu","presiden","menteri","politik","government"]},
+ {name:"Health",keys:["health","doctor","hospital","disease","medicine","vaccine","medical","kesehatan","obat","rumah sakit"]}
+];
+function classifyTrend(title){const t=String(title||"").toLowerCase();for(const c of trendCategoryRules)if(c.keys.some(k=>t.includes(k)))return c.name;return "Other & General";}
+function renderDashboardTrends(items){
+ const counts={};items.forEach(x=>{const c=classifyTrend(x.title);counts[c]=(counts[c]||0)+1;});
+ const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ $("#trendCategoryChart").innerHTML=sorted.length?sorted.map(([name,n])=>'<div class="trend-bar-row"><span>'+esc(name)+'</span><div class="trend-bar-track"><i style="width:'+Math.round(n/items.length*100)+'%"></i></div><b>'+n+'</b></div>').join(""):'<div class="empty-state">Belum ada tren yang bisa dikelompokkan.</div>';
+ $("#dashboardTrendCount").textContent=items.length+" topik";
+ $("#dashboardTrendList").innerHTML=items.length?items.map((x,i)=>'<a class="dashboard-trend-item" href="'+esc(x.link||"https://trends.google.com/trending")+'" target="_blank" rel="noopener"><b class="trend-rank">'+(i+1)+'</b><span><strong>'+esc(x.title)+'</strong><small>'+esc(x.traffic||"Volume tidak tersedia")+' · '+esc(classifyTrend(x.title))+'</small></span><span class="trend-arrow">↗</span></a>').join(""):'<div class="empty-state">Google Trends belum mengembalikan topik.</div>';
+}
+async function refreshDashboardTrends(){
+ const geo=$("#dashboardTrendGeo").value,status=$("#dashboardTrendStatus"),btn=$("#refreshDashboardTrends");
+ status.textContent="Mengambil data publik Google Trends…";btn.disabled=true;
+ try{
+  const rss="https://trends.google.com/trending/rss?geo="+encodeURIComponent(geo);
+  const proxy="https://api.allorigins.win/raw?url="+encodeURIComponent(rss);
+  const response=await fetch(proxy,{cache:"no-store"});if(!response.ok)throw new Error("Sumber data sementara tidak merespons ("+response.status+").");
+  const xmlText=await response.text(),xml=new DOMParser().parseFromString(xmlText,"text/xml");
+  if(xml.querySelector("parsererror"))throw new Error("Format data tren tidak terbaca.");
+  const items=[...xml.querySelectorAll("item")].map(item=>({title:item.querySelector("title")?.textContent?.trim()||"",link:item.querySelector("link")?.textContent?.trim()||"",traffic:item.getElementsByTagNameNS("*","approx_traffic")[0]?.textContent?.trim()||""})).filter(x=>x.title);
+  if(!items.length)throw new Error("Google Trends tidak mengirim daftar tren untuk negara ini.");
+  renderDashboardTrends(items);status.innerHTML='<span class="live-dot"></span> DATA GOOGLE TRENDS · '+geo;
+  $("#dashboardTrendUpdated").textContent="Diperbarui "+new Date().toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"});
+ }catch(e){status.textContent="Data belum bisa dimuat: "+e.message;$("#trendCategoryChart").innerHTML='<div class="empty-state">Koneksi feed Google Trends dari browser mungkin dibatasi. Coba lagi atau buka <a href="https://trends.google.com/trending?geo='+encodeURIComponent(geo)+'" target="_blank" rel="noopener">Google Trending Now ↗</a>.</div>';}
+ finally{btn.disabled=false;}
+}
+$("#refreshDashboardTrends")?.addEventListener("click",refreshDashboardTrends);
+$("#dashboardTrendGeo")?.addEventListener("change",refreshDashboardTrends);
+function sendDashboardChat(){
+ const input=$("#dashboardChatInput"),q=input.value.trim();if(!q)return;
+ const area=$("#dashboardChatMessages"),user=document.createElement("div");user.className="chat-bubble user";user.textContent=q;area.appendChild(user);
+ const reply=document.createElement("div");reply.className="chat-bubble assistant";
+ const s=q.toLowerCase();let target="research",answer="Saya arahkan ke Viral Research agar kamu bisa mulai mencari topik. Untuk jawaban AI yang benar-benar generatif, koneksi model AI masih perlu diaktifkan.";
+ if(/ide|naskah|script|konten|caption/.test(s)){target="ideas";answer="Baik, kita siapkan ide dan naskah konten. Saya buka Content Builder.";}
+ else if(/hook|pembuka/.test(s)){target="hooks";answer="Kita bedah kalimat pembuka konten. Saya buka Hook Analyzer.";}
+ else if(/niche|kategori|peluang/.test(s)){target="niche";answer="Kita bandingkan kategori dan peluang niche. Saya buka Niche Research.";}
+ else if(/video|muse|render/.test(s)){target="studio";answer="Kita siapkan prompt dan video di Video Studio.";}
+ reply.textContent=answer;area.appendChild(reply);input.value="";area.scrollTop=area.scrollHeight;nav(target);
+}
+$("#dashboardChatSend")?.addEventListener("click",sendDashboardChat);
+$("#dashboardChatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendDashboardChat();});
+\nrenderStats();renderSavedResearch();runNiche();refreshDashboardTrends();
