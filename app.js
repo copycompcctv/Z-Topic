@@ -36,10 +36,12 @@ async function searchYouTube(){
 }
 function orderLabel(o){return o==="viewCount"?"views terbanyak":o==="date"?"terbaru":"relevansi";}
 function renderResearchResults(videos){
- $("#researchResults").innerHTML=videos.map(v=>'<article class="video-result"><a class="thumb" href="'+v.url+'" target="_blank" rel="noopener"><img src="'+esc(v.thumb)+'" alt=""></a><div class="video-info"><span class="source-label">YOUTUBE · '+esc(v.region)+' · '+new Date(v.published).toLocaleDateString("id-ID")+'</span><h3><a href="'+v.url+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></h3><p class="muted">'+esc(v.channel)+'</p><div class="metrics"><span>▶ '+fmtNum(v.views)+' views</span><span>♥ '+fmtNum(v.likes)+' likes</span><span>▤ '+fmtNum(v.comments)+' comments</span></div><div class="result-actions"><button class="secondary" data-save-video="'+esc(v.id)+'">Simpan riset</button><button class="text-btn" data-hook-video="'+esc(v.id)+'">Analisis hook ↗</button></div></div></article>').join("");
- videos.forEach(v=>{const save=$('[data-save-video="'+v.id+'"]');if(save)save.onclick=()=>saveResearch(v);const hook=$('[data-hook-video="'+v.id+'"]');if(hook)hook.onclick=()=>{ $("#hookInput").value=v.title+"\n\n"+v.description.slice(0,1000);nav("hooks");};});
+ $("#researchResults").innerHTML=videos.map(v=>'<article class="video-result"><a class="thumb" href="'+v.url+'" target="_blank" rel="noopener"><img src="'+esc(v.thumb)+'" alt=""></a><div class="video-info"><span class="source-label">YOUTUBE · '+esc(v.region)+' · '+new Date(v.published).toLocaleDateString("id-ID")+'</span><h3><a href="'+v.url+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></h3><p class="muted">'+esc(v.channel)+'</p><div class="metrics"><span>▶ '+fmtNum(v.views)+' views</span><span>♥ '+fmtNum(v.likes)+' likes</span><span>▤ '+fmtNum(v.comments)+' comments</span></div><div class="result-actions"><button class="secondary" data-save-video="'+esc(v.id)+'">Simpan riset</button><button class="text-btn" data-use-video="'+esc(v.id)+'">Buat konten ↗</button><button class="text-btn" data-hook-video="'+esc(v.id)+'">Analisis hook ↗</button></div></div></article>').join("");
+ videos.forEach(v=>{const save=$('[data-save-video="'+v.id+'"]');if(save)save.onclick=()=>saveResearch(v);const use=$('[data-use-video="'+v.id+'"]');if(use)use.onclick=()=>useVideoAsIdea(v);const hook=$('[data-hook-video="'+v.id+'"]');if(hook)hook.onclick=()=>{$("#hookInput").value=v.title+"\n\n"+v.description.slice(0,1000);nav("hooks");};});
 }
-function saveResearch(v){if(savedResearch.some(x=>x.id===v.id)){setResearchStatus("Video ini sudah tersimpan.");return;}savedResearch.unshift(v);savedResearch=savedResearch.slice(0,100);saveAll();setResearchStatus("Referensi riset tersimpan di perangkat ini.");}
+function useVideoAsIdea(v){$("#ideaCategory").value="Trending & Viral";$("#ideaTopic").value=v.title;$("#ideaReference").value=v.url;nav("ideas");}
+function saveResearch(v){if(savedResearch.some(x=>x.id===v.id)){setResearchStatus("Video ini sudah tersimpan.");return;}savedResearch.unshift(v);savedResearch=savedResearch.slice(0,100);saveAll();renderSavedResearch();setResearchStatus("Referensi riset tersimpan di perangkat ini.");}
+function renderSavedResearch(){const host=$("#savedResearchList");if(!host)return;host.innerHTML=savedResearch.length?savedResearch.map(v=>'<article class="video-result"><div class="video-info"><span class="source-label">SAVED YOUTUBE REFERENCE · '+esc(v.region||"")+'</span><h3><a href="'+v.url+'" target="_blank" rel="noopener">'+esc(v.title)+'</a></h3><p class="muted">'+esc(v.channel)+' · '+fmtNum(v.views)+' views</p><div class="result-actions"><button class="secondary" data-saved-use="'+esc(v.id)+'">Buat konten dari referensi</button><button class="text-btn" data-saved-remove="'+esc(v.id)+'">Hapus</button></div></div></article>').join(""):'<div class="empty-state">Belum ada referensi tersimpan.</div>';$$("#savedResearchList [data-saved-use]").forEach(b=>b.onclick=()=>{const v=savedResearch.find(x=>String(x.id)===b.dataset.savedUse);if(v)useVideoAsIdea(v);});$$("#savedResearchList [data-saved-remove]").forEach(b=>b.onclick=()=>{savedResearch=savedResearch.filter(x=>String(x.id)!==b.dataset.savedRemove);saveAll();renderSavedResearch();});}
 $("#searchYouTube").onclick=searchYouTube;
 
 const nicheData=[
@@ -60,7 +62,7 @@ function runNiche(){
 $("#runNiche").onclick=runNiche;$("#nicheGoal").onchange=runNiche;$("#nicheMarket").onchange=runNiche;
 
 function analyzeText(text){
- const first=text.trim().split(/[.!?\n]/)[0]||text;const words=first.trim().split(/\s+/).filter(Boolean).length;
+ const firstLine=text.trim().split(/\n/)[0]||text;const first=(firstLine.match(/^.*?[.!?](?:\s|$)/)?.[0]||firstLine).trim();const words=first.trim().split(/\s+/).filter(Boolean).length;
  const checks=[
   {name:"Pertanyaan",ok:/\?/.test(first),note:"Pertanyaan dapat membuka curiosity gap."},
   {name:"Angka / daftar",ok:/\b\d+\b|three|five|top\s+\d+/i.test(first),note:"Angka memberi janji struktur yang jelas."},
@@ -172,4 +174,4 @@ async function renderVideo(){
 }
 $("#renderVideo").onclick=renderVideo;
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-renderStats();runNiche();
+renderStats();renderSavedResearch();runNiche();
