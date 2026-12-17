@@ -46,7 +46,7 @@ function loadGoogleTrends(){
 }
 $("#loadGoogleTrends")?.addEventListener("click",loadGoogleTrends);
 $("#trendKeyword")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadGoogleTrends();});
-$("#googleTrendsFrame")?.addEventListener("load",()=>{$("#trendStatus").textContent="Grafik dimuat. Data dan skala disediakan Google Trends.";});
+$("#googleTrendsFrame")?.addEventListener("load",()=>{$("#trendStatus").textContent="Permintaan grafik selesai. Jika area kosong, gunakan panduan resmi Google Trends di bawah.";});
 function saveManualTrend(title,source,market,url,metric,notes){
  const item={id:"manual-"+Date.now(),title,channel:source,region:market,views:0,likes:0,comments:0,url,published:new Date().toISOString(),description:[metric,notes].filter(Boolean).join("\\n"),manual:true,metric,notes};
  savedResearch.unshift(item);savedResearch=savedResearch.slice(0,100);saveAll();renderSavedResearch();
