@@ -1,14 +1,123 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#081426"><meta name="description" content="Z TOPIC AI Content Studio"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><title>Z TOPIC — Content Studio</title></head>
-<body><div class="shell">
-<aside class="sidebar"><div class="brand"><div class="brand-mark">Z</div><div><b>Z TOPIC</b><small>CONTENT STUDIO</small></div></div><nav><button class="nav active" data-view="dashboard">▦ <span>Dashboard</span></button><button class="nav" data-view="trends">⌁ <span>Trend Scanner</span></button><button class="nav" data-view="ideas">✦ <span>Idea Generator</span></button><button class="nav" data-view="approval">◉ <span>Approval Queue</span><i id="pendingCount">0</i></button><button class="nav" data-view="studio">▶ <span>Video Studio</span></button></nav><div class="side-note"><span class="live-dot"></span> WORKSPACE LOCAL<br><small>Draft tersimpan di perangkat ini</small></div></aside>
-<main class="main"><header class="topbar"><div><p class="eyebrow">GLOBAL DIGITAL MEDIA</p><h1 id="pageTitle">Dashboard</h1></div><div class="date" id="today"></div></header>
-<section class="view show" id="dashboard"><div class="hero"><div><span class="pill">WHAT'S TRENDING. WHAT'S NEXT.</span><h2>Turn trends into<br><em>great content.</em></h2><p>Temukan ide, susun naskah, lalu tinjau sebelum dipublikasikan.</p><button class="primary" data-go="ideas">Buat ide konten <b>→</b></button></div><div class="hero-orb"><div class="orb-z">Z</div><span>CREATIVE<br>ENGINE</span></div></div>
-<div class="stats"><article><small>IDE TERSIMPAN</small><strong id="statIdeas">0</strong><span>Total draft</span></article><article><small>MENUNGGU REVIEW</small><strong id="statPending">0</strong><span>Butuh persetujuanmu</span></article><article><small>DISETUJUI</small><strong id="statApproved">0</strong><span>Siap diproduksi</span></article></div>
-<div class="section-head"><div><p class="eyebrow">CONTENT RADAR</p><h2>Jelajahi kategori</h2></div><button class="text-btn" data-go="trends">Lihat semua →</button></div><div class="category-grid"><button class="category" data-cat="Funny & Comedy"><b>😂</b><strong>Funny & Comedy</strong><small>Meme, POV, humor</small></button><button class="category" data-cat="Trending & Viral"><b>🔥</b><strong>Trending & Viral</strong><small>Fenomena internet</small></button><button class="category" data-cat="Facts & Knowledge"><b>🧠</b><strong>Facts & Knowledge</strong><small>Fakta dan sains</small></button><button class="category" data-cat="Technology & AI"><b>🤖</b><strong>Technology & AI</strong><small>Teknologi terbaru</small></button><button class="category" data-cat="Entertainment"><b>🎬</b><strong>Entertainment</strong><small>Film dan budaya pop</small></button><button class="category" data-cat="What's Happening"><b>🌍</b><strong>What's Happening</strong><small>Kisah dunia</small></button></div>
-<div class="notice"><b>Catatan data</b><p>Trend Scanner versi awal memakai contoh topik dan ide awal, bukan pemantauan tren internet real-time. Verifikasi tren dan sumber sebelum produksi.</p></div></section>
-<section class="view" id="trends"><div class="intro"><p>Radar topik untuk menentukan arah konten. Data contoh ini perlu diperbarui dan diverifikasi sebelum dianggap sedang trending.</p><div class="toolbar"><select id="trendCategory"><option value="all">Semua kategori</option><option>Funny & Comedy</option><option>Trending & Viral</option><option>Facts & Knowledge</option><option>Technology & AI</option><option>Entertainment</option><option>What's Happening</option></select><button class="secondary" id="refreshTrends">Muat ulang contoh</button></div></div><div id="trendList" class="trend-list"></div></section>
-<section class="view" id="ideas"><div class="panel"><p class="eyebrow">AI-ASSISTED WORKFLOW</p><h2>Idea Generator</h2><p class="muted">Buat konsep awal konten. Generator ini berjalan lokal dengan template; belum terhubung ke model AI eksternal.</p><div class="form-grid"><label>Kategori<select id="ideaCategory"><option>Funny & Comedy</option><option>Trending & Viral</option><option>Facts & Knowledge</option><option>Technology & AI</option><option>Entertainment</option><option>What's Happening</option></select></label><label>Bahasa<select id="ideaLanguage"><option value="id">Indonesia</option><option value="en">English</option></select></label><label>Format<select id="ideaFormat"><option>Short video 7–15 detik</option><option>Short video 15–30 detik</option><option>Short video 30–60 detik</option><option>Storytelling 60–90 detik</option><option>POV / sketsa</option><option>Listicle / 3 fakta</option></select></label><label>Sudut konten<input id="ideaAngle" placeholder="Contoh: kejadian sehari-hari"></label></div><button class="primary" id="generate">✦ Generate ide & naskah</button></div><div id="generated" class="generated empty">Ide yang dibuat akan muncul di sini.</div></section>
-<section class="view" id="studio"><div class="panel"><p class="eyebrow">VIDEO PRODUCTION WORKSPACE</p><h2>Video Studio</h2><p class="muted">Pilih draft, susun prompt visual, lalu salin prompt untuk digunakan di layanan AI video pilihanmu.</p><div class="studio-controls"><label>Pilih draft<select id="videoDraft"></select></label><label>Voice-over (opsional)<input id="voiceFile" type="file" accept="audio/*"><small class="muted">Pilih audio MP3, M4A, atau WAV untuk digabungkan saat render.</small></label></div><div class="prompt-panel"><div class="prompt-heading"><label for="videoPrompt">PROMPT VIDEO AI</label><span class="tag">BISA DIEDIT</span></div><textarea id="videoPrompt" rows="9" placeholder="Prompt video akan dibuat dari storyboard draft yang dipilih..."></textarea><div class="prompt-actions"><button class="secondary" id="makePrompt" type="button">✦ Buat prompt otomatis</button><button class="secondary" id="copyPrompt" type="button">Salin prompt</button></div><p class="muted">Prompt ini disiapkan untuk disalin ke layanan AI video. Z TOPIC belum terhubung langsung ke mesin pembuat video AI.</p></div><div class="video-preview-wrap"><canvas id="videoCanvas" width="540" height="960"></canvas></div><button class="primary" id="renderVideo">▶ Render video draft</button><p id="renderStatus" class="muted" aria-live="polite">Render lokal membuat motion graphic dari storyboard; voice-over pilihan dapat ikut direkam. Bukan footage AI.</p><a id="videoDownload" class="download-link" hidden>Unduh video hasil render</a></div><div class="notice"><b>Perbedaan penting</b><p>Prompt AI bisa kamu salin ke Meta Muse secara manual. Render Video membuat motion graphic sederhana dari storyboard dan dapat menggabungkan audio voice-over; tidak mengirim prompt ke Muse dan tidak menghasilkan footage AI.</p></div></section>
-<section class="view" id="approval"><div class="section-head"><div><p class="eyebrow">YOUR FINAL SAY</p><h2>Approval Queue</h2><p class="muted">Tidak ada publikasi otomatis. Kamu yang menentukan.</p></div></div><div id="approvalList" class="approval-list"></div></section>
-<footer> Z TOPIC <span>•</span> WHAT'S TRENDING. WHAT'S NEXT. <small>Content Studio v0.1</small></footer></main></div><script src="app.js"></script></body></html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081426"><meta name="description" content="Z TOPIC — Global Content Research & Production Studio">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<title>Z TOPIC — Research Studio</title>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brand-mark">Z</div><div><b>Z TOPIC</b><small>RESEARCH STUDIO</small></div></div>
+ <div class="nav-label">WORKSPACE</div>
+ <nav>
+  <button class="nav active" data-view="dashboard">▦ <span>Overview</span></button>
+  <button class="nav" data-view="research">⌕ <span>Viral Research</span><i id="researchCount">0</i></button>
+  <button class="nav" data-view="niche">◈ <span>Niche Research</span></button>
+  <button class="nav" data-view="hooks">✦ <span>Hook Analyzer</span></button>
+  <button class="nav" data-view="ideas">✎ <span>Content Builder</span></button>
+  <button class="nav" data-view="approval">✓ <span>Approval Queue</span><i id="pendingCount">0</i></button>
+  <button class="nav" data-view="studio">▶ <span>Video Studio</span></button>
+ </nav>
+ <div class="side-bottom"><span class="live-dot"></span> RESEARCH WORKSPACE<small>Data source akan ditandai jelas</small></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div><p class="eyebrow">GLOBAL DIGITAL MEDIA</p><h1 id="pageTitle">Overview</h1></div><div class="top-actions"><span class="local-badge">LOCAL DRAFTS</span><span id="today"></span></div></header>
+
+ <section class="view show" id="dashboard">
+  <div class="hero">
+   <div><span class="pill">WHAT'S TRENDING. WHAT'S NEXT.</span><h2>Research smarter.<br><em>Create what matters.</em></h2><p>Temukan topik yang sedang dicari, pelajari pola konten, bedah hook, lalu buat naskah orisinal.</p><button class="primary" data-go="research">Mulai riset konten <b>→</b></button></div>
+   <div class="hero-orb"><div class="orb-z">Z</div><span>RESEARCH<br>ENGINE</span></div>
+  </div>
+  <div class="stats">
+   <article><small>HASIL RISET DISIMPAN</small><strong id="statResearch">0</strong><span>Referensi lokal</span></article>
+   <article><small>DRAFT KONTEN</small><strong id="statIdeas">0</strong><span>Ide tersimpan</span></article>
+   <article><small>MENUNGGU REVIEW</small><strong id="statPending">0</strong><span>Butuh persetujuanmu</span></article>
+  </div>
+  <div class="section-head"><div><p class="eyebrow">RESEARCH PIPELINE</p><h2>Alur kerja Z TOPIC</h2></div></div>
+  <div class="pipeline">
+   <button class="pipe-card" data-go="research"><b>01</b><strong>Temukan tren</strong><span>Cari video YouTube berdasarkan keyword, negara, tanggal, dan jumlah views.</span></button>
+   <button class="pipe-card" data-go="niche"><b>02</b><strong>Pilih niche</strong><span>Bandingkan peluang, persaingan, format, dan potensi monetisasi.</span></button>
+   <button class="pipe-card" data-go="hooks"><b>03</b><strong>Bedah hook</strong><span>Analisis pembuka konten dan buat alternatif hook orisinal.</span></button>
+   <button class="pipe-card" data-go="ideas"><b>04</b><strong>Bangun konten</strong><span>Ubah temuan menjadi naskah dan storyboard untuk direview.</span></button>
+  </div>
+  <div class="notice"><b>Transparansi data</b><p>Hasil YouTube berasal dari API resmi setelah API key dipasang. Jumlah views adalah total kumulatif, bukan bukti video sedang naik. Skor niche adalah estimasi analitis, bukan statistik pasar. TikTok Trends dibuka melalui Creative Center resmi.</p></div>
+ </section>
+
+ <section class="view" id="research">
+  <div class="section-head"><div><p class="eyebrow">LIVE SOURCE SEARCH</p><h2>Viral Research</h2><p class="muted">Cari video publik, bandingkan performa yang terlihat, dan simpan referensinya.</p></div></div>
+  <div class="panel">
+   <div class="api-head"><div><h3>YouTube Research</h3><span class="source-label"><span class="live-dot"></span> YouTube Data API v3</span></div><button class="text-btn" id="toggleApiHelp">Cara dapat API key</button></div>
+   <div id="apiHelp" class="help-box" hidden><b>Setup satu kali, gratis sesuai kuota API:</b><ol><li>Buka <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> dan masuk akun Google.</li><li>Buat project, lalu aktifkan <b>YouTube Data API v3</b>.</li><li>Buat API key di bagian Credentials.</li><li>Batasi key untuk website ini (HTTP referrer) dan batasi API hanya YouTube Data API v3.</li><li>Tempel key ke kolom di bawah. Key hanya disimpan sementara selama halaman terbuka.</li></ol><p>Jangan kirim API key ke orang lain. Google dapat mengubah persyaratan kuota.</p></div>
+   <label class="field-label" for="ytKey">YouTube API key <span>tidak disimpan di perangkat</span></label>
+   <input id="ytKey" type="password" autocomplete="off" placeholder="Tempel API key di sini">
+   <div class="search-grid">
+    <label>Keyword / topik<input id="researchQuery" placeholder="Contoh: funny relatable shorts, AI tools"></label>
+    <label>Negara<select id="researchRegion"><option value="US">Global / United States</option><option value="ID">Indonesia</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="BR">Brazil</option></select></label>
+    <label>Urutkan<select id="researchOrder"><option value="viewCount">Views terbanyak</option><option value="date">Terbaru</option><option value="relevance">Paling relevan</option></select></label>
+    <label>Rentang waktu<select id="researchPeriod"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">12 bulan terakhir</option><option value="0">Semua waktu</option></select></label>
+   </div>
+   <div class="toolbar"><button class="primary" id="searchYouTube">⌕ Cari video</button><span id="researchStatus" class="muted" aria-live="polite">Masukkan API key dan keyword untuk mulai mencari.</span></div>
+  </div>
+  <div class="source-links">
+   <a class="source-card" href="https://ads.tiktok.com/creative/creativeCenter/trends" target="_blank" rel="noopener"><b>TikTok Creative Center ↗</b><span>Tren hashtag, video, industri, dan analitik resmi. Pilih negara di situs TikTok.</span></a>
+   <a class="source-card" href="https://trends.google.com/trends/" target="_blank" rel="noopener"><b>Google Trends ↗</b><span>Bandingkan minat pencarian berdasarkan negara dan waktu.</span></a>
+   <a class="source-card" href="https://www.youtube.com/feed/trending" target="_blank" rel="noopener"><b>YouTube Explore ↗</b><span>Jelajahi konten populer langsung di YouTube.</span></a>
+  </div>
+  <div class="results-head"><h3>Hasil pencarian</h3><span id="resultMeta" class="muted">Belum ada hasil</span></div>
+  <div id="researchResults" class="results-list"><div class="empty-state">Hasil pencarian akan muncul di sini setelah pencarian berhasil.</div></div>
+ </section>
+
+ <section class="view" id="niche">
+  <div class="section-head"><div><p class="eyebrow">MARKET OPPORTUNITY</p><h2>Niche Research</h2><p class="muted">Bandingkan enam niche Z TOPIC. Skor merupakan estimasi berbasis kriteria, bukan data penonton aktual.</p></div></div>
+  <div class="panel"><div class="search-grid"><label>Target pasar<select id="nicheMarket"><option value="global">Global / English-first</option><option value="ID">Indonesia</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="SG">Singapore</option></select></label><label>Prioritas<select id="nicheGoal"><option value="balanced">Seimbang: growth + monetisasi</option><option value="growth">Pertumbuhan audiens</option><option value="money">Monetisasi</option><option value="easy">Mudah diproduksi</option></select></label></div><button class="primary" id="runNiche">Analisis peluang niche</button></div>
+  <div id="nicheResults" class="niche-grid"></div>
+  <div class="notice"><b>Cara membaca skor</b><p>Skor peluang, persaingan, dan monetisasi adalah penilaian awal berdasarkan karakter umum kategori dan biaya produksi. Gunakan hasil pencarian aktual di Viral Research untuk memvalidasi sebelum memilih niche.</p></div>
+ </section>
+
+ <section class="view" id="hooks">
+  <div class="section-head"><div><p class="eyebrow">RETENTION PATTERN LAB</p><h2>Hook Analyzer</h2><p class="muted">Bedah pembuka video atau caption. Tempel teks, transkrip, judul, atau deskripsi yang kamu punya hak untuk analisis.</p></div></div>
+  <div class="panel">
+   <label class="field-label" for="hookInput">Materi untuk dianalisis</label>
+   <textarea id="hookInput" rows="7" placeholder="Tempel judul, kalimat pertama, caption, atau transkrip pembuka video di sini..."></textarea>
+   <div class="search-grid"><label>Bahasa hasil<select id="hookLanguage"><option value="id">Indonesia</option><option value="en">English</option></select></label><label>Niche<select id="hookCategory"><option>Funny & Comedy</option><option>Trending & Viral</option><option>Facts & Knowledge</option><option>Technology & AI</option><option>Entertainment</option><option>What's Happening</option></select></label></div>
+   <button class="primary" id="analyzeHook">Analisis hook & buat alternatif</button>
+  </div>
+  <div id="hookResults" class="generated empty">Hasil analisis akan tampil di sini. Analisis dilakukan dari teks yang kamu masukkan, bukan metrik retensi rahasia platform.</div>
+ </section>
+
+ <section class="view" id="ideas">
+  <div class="section-head"><div><p class="eyebrow">RESEARCH TO STORY</p><h2>Content Builder</h2><p class="muted">Susun ide dan naskah berdasarkan riset, bukan menyalin konten orang lain.</p></div></div>
+  <div class="panel">
+   <div class="search-grid">
+    <label>Niche<select id="ideaCategory"><option>Funny & Comedy</option><option>Trending & Viral</option><option>Facts & Knowledge</option><option>Technology & AI</option><option>Entertainment</option><option>What's Happening</option></select></label>
+    <label>Bahasa<select id="ideaLanguage"><option value="id">Indonesia</option><option value="en">English</option></select></label>
+    <label>Format<select id="ideaFormat"><option value="15">Short 15 detik</option><option value="30" selected>Short 30 detik</option><option value="45">Short 45 detik</option><option value="60">Short 60 detik</option><option value="pov">POV / sketsa</option><option value="list">Listicle / 3 poin</option></select></label>
+    <label>Topik / insight riset<input id="ideaTopic" placeholder="Masukkan topik atau insight yang ditemukan"></label>
+   </div>
+   <label class="field-label" for="ideaReference">Referensi sumber (opsional)</label><input id="ideaReference" placeholder="Tempel URL video/artikel sumber">
+   <button class="primary" id="buildIdea">Buat ide, hook, naskah & storyboard</button>
+  </div>
+  <div id="ideaOutput" class="generated empty">Hasil konten akan tampil di sini.</div>
+ </section>
+
+ <section class="view" id="approval">
+  <div class="section-head"><div><p class="eyebrow">HUMAN REVIEW</p><h2>Approval Queue</h2><p class="muted">Semua konten harus disetujui sebelum masuk Video Studio. Tidak ada auto-post.</p></div></div>
+  <div id="approvalList" class="approval-list"></div>
+ </section>
+
+ <section class="view" id="studio">
+  <div class="section-head"><div><p class="eyebrow">VIDEO PRODUCTION</p><h2>Video Studio</h2><p class="muted">Buat prompt untuk Meta Muse atau layanan video lain. Render lokal hanya motion graphic sederhana.</p></div></div>
+  <div class="panel">
+   <label class="field-label" for="videoDraft">Draft disetujui</label><select id="videoDraft"></select>
+   <div class="prompt-panel"><div class="prompt-heading"><label for="videoPrompt">PROMPT VIDEO AI</label><span class="tag">EDITABLE</span></div><textarea id="videoPrompt" rows="10" placeholder="Pilih draft yang disetujui..."></textarea><div class="prompt-actions"><button class="secondary" id="makePrompt">Buat prompt otomatis</button><button class="secondary" id="copyPrompt">Salin prompt</button></div><p class="muted">Prompt disalin manual ke Meta Muse. Belum ada koneksi API langsung ke Muse.</p></div>
+   <label class="field-label" for="voiceFile">Voice-over opsional</label><input id="voiceFile" type="file" accept="audio/*">
+   <div class="video-preview-wrap"><canvas id="videoCanvas" width="540" height="960"></canvas></div>
+   <button class="primary" id="renderVideo">Render motion graphic</button><p id="renderStatus" class="muted" aria-live="polite">Render menghasilkan motion graphic, bukan footage AI.</p><a id="videoDownload" class="download-link" hidden>Unduh hasil render</a>
+  </div>
+ </section>
+ <footer>Z TOPIC <span>•</span> WHAT'S TRENDING. WHAT'S NEXT. <small>Research Studio v1.0</small></footer>
+</main></div>
+<script src="app.js"></script>
+</body></html>
