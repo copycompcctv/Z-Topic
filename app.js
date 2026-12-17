@@ -4,18 +4,28 @@ $("#generate").onclick=()=>{const c=$("#ideaCategory").value,l=$("#ideaLanguage"
 window.approve=i=>{drafts[i].status="Disetujui";save();fillVideoDrafts(i);nav("studio")};window.revise=i=>{drafts[i].status="Perlu revisi";save()};window.removeDraft=i=>{drafts.splice(i,1);save()};
 function buildVideoPrompt(d){
  const lang=d.language==="en"?"English":"Indonesian";
- const scenes=(d.storyboard||[]).map((s,i)=>"SHOT "+(i+1)+" ["+s.time+"]: Visual: "+s.visual+" Narration idea ("+lang+"): "+s.narration).join("\n");
- return "META AI MUSE — VIDEO GENERATION PROMPT\n"+
- "Create an original vertical 9:16 social video for the international media brand Z TOPIC.\n"+
- "SUBJECT: "+d.title+"\n"+
- "CONTENT CATEGORY: "+d.category+"\n"+
- "SPOKEN LANGUAGE: "+lang+"\n"+
- "TARGET LENGTH: approximately "+(d.duration||30)+" seconds. If this duration is not supported, create the strongest coherent clip at the available length; do not fake or stretch footage.\n"+
- "CREATIVE DIRECTION: premium, highly engaging short-form social video; immediate visual hook in the first second; dynamic but smooth camera movement; clear subject; expressive actions; polished lighting; realistic details; strong visual continuity; purposeful cuts; satisfying ending. Match the tone to the category (comedy should feel genuinely funny and relatable; facts/news should feel clear and credible).\n"+
- "OPENING HOOK: "+d.hook+"\n"+
- "STORYBOARD GUIDE:\n"+scenes+"\n"+
- "IMPORTANT: Keep the same characters, wardrobe, setting, and visual style consistent across shots. Show the story rather than relying on written text. Do not generate subtitles, captions, UI, signs, or gibberish lettering; subtitles will be added during editing. No logos, no watermarks, no copyrighted characters, no copied scenes, and no recognizable third-party footage. Use original imagery only. Avoid presenting unverified claims as facts.\n"+
- "Finish on a memorable visual that supports the story and leaves room for a short call to action during editing.";
+ const scenes=(d.storyboard||[]).map((s,i)=>
+  "SCENE "+(i+1)+" ("+s.time+")\\nVisual direction: "+s.visual+"\\nNarration meaning ("+lang+"): "+s.narration
+ ).join("\\n\\n");
+ const tone=d.category==="Funny & Comedy"
+  ?"Make the humor instantly understandable, expressive, relatable, and visually clear; build toward a strong punchline."
+  :d.category==="Facts & Knowledge"||d.category==="What's Happening"
+  ?"Use a credible documentary style, clear visual evidence or illustrative scenes, and avoid inventing factual details."
+  :d.category==="Technology & AI"
+  ?"Use polished modern technology visuals, believable interfaces without readable fake text, and clean cinematic lighting."
+  :"Use a high-energy, polished social-media storytelling style with a clear emotional payoff.";
+ return "META AI MUSE — ORIGINAL VIDEO PROMPT\\n\\n"+
+ "Create an original vertical 9:16 video for Z TOPIC, designed for TikTok, Instagram Reels, and YouTube Shorts.\\n"+
+ "TOPIC: "+d.title+"\\nCATEGORY: "+d.category+"\\n"+
+ "LANGUAGE: Any spoken narration must be in "+lang+".\\n"+
+ "TARGET DURATION: "+(d.duration||30)+" seconds. Respect the duration options actually available in Meta Muse. If one generation cannot cover the full storyboard, create a coherent short segment rather than stretching or rushing the video; the remaining scenes can be generated as separate clips and edited together.\\n\\n"+
+ "FIRST-SECOND HOOK: "+d.hook+"\\n"+
+ "CREATIVE STYLE: "+tone+" Strong opening image in the first second, clear subject, expressive movement, dynamic but controlled camera motion, cinematic lighting, crisp details, natural motion, purposeful transitions, and a memorable ending.\\n\\n"+
+ "STORYBOARD / SCENE GUIDE:\\n"+scenes+"\\n\\n"+
+ "CONTINUITY: Keep the same character appearance, clothing, props, location, color palette, and visual style consistent between scenes. Use the scene guide as direction, not as a request to cram every scene into one shot.\\n"+
+ "AUDIO: If generating speech, use natural "+lang+" delivery with clear pronunciation. If speech is unavailable, create suitable ambience and leave narration for voice-over editing.\\n"+
+ "AVOID: subtitles, captions, gibberish text, fake logos, watermarks, copyrighted characters, copied movie scenes, recognizable third-party footage, distorted faces, extra fingers, and abrupt inconsistent character changes. Use original visuals only.\\n\\n"+
+ "FINAL RESULT: A polished, engaging, original short-form video that communicates one clear idea and ends on a satisfying visual. Do not invent facts, names, dates, or statistics.";
 }
 function fillVideoDrafts(preferredIndex){
  const select=$("#videoDraft"); if(!select)return;
