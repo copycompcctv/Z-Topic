@@ -53,15 +53,16 @@
   <div class="panel">
    <div class="api-head"><div><h3>YouTube Research</h3><span class="source-label"><span class="live-dot"></span> YouTube Data API v3</span></div><button class="text-btn" id="toggleApiHelp">Cara dapat API key</button></div>
    <div id="apiHelp" class="help-box" hidden><b>Setup satu kali, gratis sesuai kuota API:</b><ol><li>Buka <a href="https://console.cloud.google.com/" target="_blank" rel="noopener">Google Cloud Console</a> dan masuk akun Google.</li><li>Buat project, lalu aktifkan <b>YouTube Data API v3</b>.</li><li>Buat API key di bagian Credentials.</li><li>Batasi key untuk website ini (HTTP referrer) dan batasi API hanya YouTube Data API v3.</li><li>Tempel key ke kolom di bawah. Key hanya disimpan sementara selama halaman terbuka.</li></ol><p>Jangan kirim API key ke orang lain. Google dapat mengubah persyaratan kuota.</p></div>
-   <label class="field-label" for="ytKey">YouTube API key <span>tidak disimpan di perangkat</span></label>
-   <input id="ytKey" type="password" autocomplete="off" placeholder="Tempel API key di sini">
+   <label class="field-label" for="ytKey">YouTube API key <span>opsional · mode resmi dengan statistik lengkap</span></label>
+   <input id="ytKey" type="password" autocomplete="off" placeholder="Kosongkan untuk pencarian gratis tanpa API key">
+   <p class="muted">Tanpa key: pencarian memakai indeks publik pihak ketiga (ketersediaan bisa berubah; statistik like/komentar tidak selalu tersedia). Dengan key: memakai YouTube Data API resmi sesuai kuota Google. Key hanya aktif selama halaman terbuka.</p>
    <div class="search-grid">
     <label>Keyword / topik<input id="researchQuery" placeholder="Contoh: funny relatable shorts, AI tools"></label>
     <label>Negara<select id="researchRegion"><option value="US">Global / United States</option><option value="ID">Indonesia</option><option value="GB">United Kingdom</option><option value="CA">Canada</option><option value="AU">Australia</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="BR">Brazil</option></select></label>
     <label>Urutkan<select id="researchOrder"><option value="viewCount">Views terbanyak</option><option value="date">Terbaru</option><option value="relevance">Paling relevan</option></select></label>
     <label>Rentang waktu<select id="researchPeriod"><option value="7">7 hari terakhir</option><option value="30" selected>30 hari terakhir</option><option value="90">90 hari terakhir</option><option value="365">12 bulan terakhir</option><option value="0">Semua waktu</option></select></label>
    </div>
-   <div class="toolbar"><button class="primary" id="searchYouTube">⌕ Cari video</button><span id="researchStatus" class="muted" aria-live="polite">Masukkan API key dan keyword untuk mulai mencari.</span></div>
+   <div class="toolbar"><button class="primary" id="searchYouTube">⌕ Cari video</button><span id="researchStatus" class="muted" aria-live="polite">Masukkan keyword untuk mulai mencari. API key bersifat opsional.</span></div>
   </div>
   <div class="panel">
    <div class="api-head"><div><h3>Google Trends — langsung di Z TOPIC</h3><span class="source-label"><span class="live-dot"></span> CHART EMBED · TANPA API KEY</span></div></div>
