@@ -61,10 +61,23 @@
    <div class="toolbar"><button class="primary" id="searchYouTube">⌕ Cari video</button><span id="researchStatus" class="muted" aria-live="polite">Masukkan API key dan keyword untuk mulai mencari.</span></div>
   </div>
   <div class="panel">
-   <div class="api-head"><div><h3>Riset Gratis Tanpa API Key</h3><span class="source-label">CATAT MANUAL DARI SUMBER RESMI</span></div></div>
-   <p class="muted">Buka TikTok Creative Center, Google Trends, atau YouTube Explore di atas. Catat topik/video yang kamu temukan di sini. Z TOPIC akan menyimpan referensi dan mengubahnya menjadi bahan konten—bukan mengaku mengambil data otomatis.</p>
+   <div class="api-head"><div><h3>Google Trends — langsung di Z TOPIC</h3><span class="source-label"><span class="live-dot"></span> CHART EMBED · TANPA API KEY</span></div></div>
+   <p class="muted">Cari minat penelusuran berdasarkan kata kunci, negara, dan periode. Skala 0–100 menunjukkan minat relatif, bukan jumlah pencarian absolut.</p>
    <div class="search-grid">
-    <label>Sumber<select id="manualSource"><option>TikTok Creative Center</option><option>Google Trends</option><option>YouTube Explore</option><option>Instagram</option><option>Sumber lain</option></select></label>
+    <label>Kata kunci<input id="trendKeyword" value="artificial intelligence" placeholder="Masukkan topik yang ingin diteliti"></label>
+    <label>Negara<select id="trendGeo"><option value="">Seluruh dunia</option><option value="ID">Indonesia</option><option value="US">United States</option><option value="GB">United Kingdom</option><option value="SG">Singapore</option><option value="JP">Japan</option><option value="IN">India</option><option value="BR">Brazil</option></select></label>
+    <label>Periode<select id="trendPeriod"><option value="now 7-d">7 hari</option><option value="today 1-m">30 hari</option><option value="today 3-m" selected>90 hari</option><option value="today 12-m">12 bulan</option><option value="today 5-y">5 tahun</option></select></label>
+   </div>
+   <div class="toolbar"><button class="primary" id="loadGoogleTrends">Tampilkan tren</button><button class="secondary" id="saveTrendReference">Simpan topik ke riset</button><span id="trendStatus" class="muted" aria-live="polite">Grafik akan dimuat di dalam aplikasi.</span></div>
+   <div class="trend-frame-wrap"><iframe id="googleTrendsFrame" title="Grafik Google Trends" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+   <p class="muted">Sumber: Google Trends. Grafik dapat tidak tersedia untuk kata kunci atau wilayah tertentu. <a href="https://support.google.com/trends/answer/4365538" target="_blank" rel="noopener">Panduan resmi embed Google Trends ↗</a></p>
+  </div>
+  <div class="panel">
+   <div class="api-head"><div><h3>TikTok Creative Center</h3><span class="source-label">SUMBER TREN RESMI TIKTOK</span></div></div>
+   <p class="muted">TikTok tidak menyediakan embed publik untuk seluruh dashboard Creative Center. Agar tidak menampilkan panel kosong, gunakan akses resmi ini untuk melihat tren hashtag, lagu, kreator, dan video. Setelah menemukan tren, simpan catatannya langsung di bawah.</p>
+   <a class="primary source-open" href="https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/en" target="_blank" rel="noopener">Buka TikTok Creative Center ↗</a>
+   <div class="search-grid">
+    <label>Jenis tren<select id="manualSource"><option>TikTok Creative Center</option><option>Google Trends</option><option>YouTube Explore</option><option>Instagram</option><option>Sumber lain</option></select></label>
     <label>Negara / pasar<select id="manualMarket"><option>Global</option><option>Indonesia</option><option>United States</option><option>United Kingdom</option><option>Singapore</option><option>Japan</option><option>India</option><option>Other</option></select></label>
     <label>Topik / judul<input id="manualTitle" placeholder="Contoh: tren AI video atau sketsa POV"></label>
     <label>URL referensi<input id="manualUrl" type="url" placeholder="https://..."></label>
