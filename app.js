@@ -48,18 +48,8 @@ async function searchYouTube(){
  finally{button.disabled=false;}
 }
 
-function loadGoogleTrends(){
- const keyword=$("#trendKeyword").value.trim(),geo=$("#trendGeo").value,period=$("#trendPeriod").value;
- if(!keyword){$("#trendStatus").textContent="Masukkan kata kunci terlebih dahulu.";return;}
- const req={comparisonItem:[{keyword,geo,time:period}],category:0,property:""};
- const eq=new URLSearchParams({q:keyword,geo,date:period}).toString();
- const params=new URLSearchParams({req:JSON.stringify(req),tz:"420",eq});
- $("#googleTrendsFrame").src="https://trends.google.com/trends/embed/explore/TIMESERIES?"+params.toString();
- $("#trendStatus").textContent="Memuat grafik Google Trends untuk "+keyword+"…";
-}
-$("#loadGoogleTrends")?.addEventListener("click",loadGoogleTrends);
-$("#trendKeyword")?.addEventListener("keydown",e=>{if(e.key==="Enter")loadGoogleTrends();});
-$("#googleTrendsFrame")?.addEventListener("load",()=>{$("#trendStatus").textContent="Permintaan grafik selesai. Jika area kosong, gunakan panduan resmi Google Trends di bawah.";});
+// Google Trends keyword embed removed: dashboard focuses on Trending Now RSS feed.
+
 function saveManualTrend(title,source,market,url,metric,notes){
  const item={id:"manual-"+Date.now(),title,channel:source,region:market,views:0,likes:0,comments:0,url,published:new Date().toISOString(),description:[metric,notes].filter(Boolean).join("\\n"),manual:true,metric,notes};
  savedResearch.unshift(item);savedResearch=savedResearch.slice(0,100);saveAll();renderSavedResearch();
