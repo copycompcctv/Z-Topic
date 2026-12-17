@@ -60,6 +60,19 @@
    </div>
    <div class="toolbar"><button class="primary" id="searchYouTube">⌕ Cari video</button><span id="researchStatus" class="muted" aria-live="polite">Masukkan API key dan keyword untuk mulai mencari.</span></div>
   </div>
+  <div class="panel">
+   <div class="api-head"><div><h3>Riset Gratis Tanpa API Key</h3><span class="source-label">CATAT MANUAL DARI SUMBER RESMI</span></div></div>
+   <p class="muted">Buka TikTok Creative Center, Google Trends, atau YouTube Explore di atas. Catat topik/video yang kamu temukan di sini. Z TOPIC akan menyimpan referensi dan mengubahnya menjadi bahan konten—bukan mengaku mengambil data otomatis.</p>
+   <div class="search-grid">
+    <label>Sumber<select id="manualSource"><option>TikTok Creative Center</option><option>Google Trends</option><option>YouTube Explore</option><option>Instagram</option><option>Sumber lain</option></select></label>
+    <label>Negara / pasar<select id="manualMarket"><option>Global</option><option>Indonesia</option><option>United States</option><option>United Kingdom</option><option>Singapore</option><option>Japan</option><option>India</option><option>Other</option></select></label>
+    <label>Topik / judul<input id="manualTitle" placeholder="Contoh: tren AI video atau sketsa POV"></label>
+    <label>URL referensi<input id="manualUrl" type="url" placeholder="https://..."></label>
+    <label>Angka yang terlihat (opsional)<input id="manualMetric" placeholder="Contoh: 1.2M views / +35% interest"></label>
+    <label>Catatan / alasan menarik<input id="manualNotes" placeholder="Apa yang terlihat? Mengapa berpotensi?"></label>
+   </div>
+   <button class="primary" id="saveManualResearch">Simpan hasil riset</button><span id="manualStatus" class="muted" aria-live="polite"></span>
+  </div>
   <div class="source-links">
    <a class="source-card" href="https://ads.tiktok.com/creative/creativeCenter/trends" target="_blank" rel="noopener"><b>TikTok Creative Center ↗</b><span>Tren hashtag, video, industri, dan analitik resmi. Pilih negara di situs TikTok.</span></a>
    <a class="source-card" href="https://trends.google.com/trends/" target="_blank" rel="noopener"><b>Google Trends ↗</b><span>Bandingkan minat pencarian berdasarkan negara dan waktu.</span></a>
