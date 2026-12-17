@@ -1,4 +1,4 @@
-const CACHE = "ztopic-v09";
+const CACHE = "ztopic-v10";
 const FILES = [
   "./",
   "./index.html",
