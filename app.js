@@ -255,4 +255,4 @@ function sendDashboardChat(){
 }
 $("#dashboardChatSend")?.addEventListener("click",sendDashboardChat);
 $("#dashboardChatInput")?.addEventListener("keydown",e=>{if(e.key==="Enter")sendDashboardChat();});
-\nrenderStats();renderSavedResearch();runNiche();refreshDashboardTrends();
+renderStats();renderSavedResearch();runNiche();refreshDashboardTrends();
